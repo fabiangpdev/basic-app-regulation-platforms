@@ -1,6 +1,6 @@
 # Analizador de cumplimiento legal - Cloud Audit (demo)
 
-Demo de una aplicación en Python/Flask que simula una auditoría legal para servicios en la nube.
+Aplicación en Python/Flask que simula una auditoría legal para servicios en la nube.
 
 Requisitos:
 - Docker y Docker Compose (opcional)
@@ -25,7 +25,4 @@ python app.py
 Descripción:
 - Formulario con opciones sobre país, proveedor, ubicación de servidores, políticas de backup y controles técnicos.
 - Botón "Evaluar cumplimiento" que envía la información y muestra un resultado: Cumple / Parcial / No cumple, con explicaciones.
-- Archivo `app.py` contiene la lógica de evaluación simplificada.
-
-Notas educativas:
-- Esta es una herramienta de demostración y no constituye asesoramiento legal.
+- Archivo `app.py` contiene la lógica de evaluación simplificada
