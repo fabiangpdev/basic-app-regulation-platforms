@@ -25,4 +25,3 @@ python app.py
 Descripción:
 - Formulario con opciones sobre país, proveedor, ubicación de servidores, políticas de backup y controles técnicos.
 - Botón "Evaluar cumplimiento" que envía la información y muestra un resultado: Cumple / Parcial / No cumple, con explicaciones.
-- Archivo `app.py` contiene la lógica de evaluación simplificada
