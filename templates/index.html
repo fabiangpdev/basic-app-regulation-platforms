@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Analizador de cumplimiento - Cloud Audit</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  </head>
+  <body class="p-4">
+    <div class="container">
+      <h1>Analizador de cumplimiento legal para servicios cloud</h1>
+      <form id="audit-form">
+        <div class="mb-3">
+          <label class="form-label">Nombre de la empresa</label>
+          <input class="form-control" name="company_name" placeholder="Mi Empresa S.A.S." />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">País principal</label>
+          <select class="form-select" name="country">
+            <option value="Colombia">Colombia</option>
+            <option value="Spain">Spain</option>
+            <option value="Germany">Germany</option>
+            <option value="France">France</option>
+            <option value="United States">United States</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Proveedor cloud</label>
+          <select class="form-select" name="provider">
+            <option value="AWS">AWS</option>
+            <option value="Azure">Azure</option>
+            <option value="GCP">GCP</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Ubicación de servidores</label>
+          <select class="form-select" name="server_location">
+            <option value="EU">UE</option>
+            <option value="US">US</option>
+            <option value="Colombia">Colombia</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Tipos de datos procesados</label>
+          <input class="form-control" name="data_types" placeholder="personal, salud, tarjetas" />
+        </div>
+
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="checkbox" id="dpa_signed" name="dpa_signed">
+          <label class="form-check-label" for="dpa_signed">DPA (Data Processing Agreement) firmado con el proveedor</label>
+        </div>
+
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="checkbox" id="scc_or_transfer_mechanism" name="scc_or_transfer_mechanism">
+          <label class="form-check-label" for="scc_or_transfer_mechanism">Mecanismo legal de transferencia internacional (SCCs, BCR, etc.)</label>
+        </div>
+
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="checkbox" id="breach_policy" name="breach_policy">
+          <label class="form-check-label" for="breach_policy">Política de notificación de incidentes y breach</label>
+        </div>
+
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="checkbox" id="iso27001" name="iso27001">
+          <label class="form-check-label" for="iso27001">Proveedor con certificación ISO 27001</label>
+        </div>
+
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="checkbox" id="encryption_at_rest" name="encryption_at_rest">
+          <label class="form-check-label" for="encryption_at_rest">Cifrado en reposo</label>
+        </div>
+
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="checkbox" id="encryption_in_transit" name="encryption_in_transit">
+          <label class="form-check-label" for="encryption_in_transit">Cifrado en tránsito</label>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Política de backup</label>
+          <select class="form-select" name="backup_policy">
+            <option value="none">No existe</option>
+            <option value="occasional">Ocasional</option>
+            <option value="regular">Regular</option>
+          </select>
+        </div>
+
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="checkbox" id="backups_encrypted" name="backups_encrypted">
+          <label class="form-check-label" for="backups_encrypted">Backups cifrados</label>
+        </div>
+
+        <button type="button" id="evaluate-btn" class="btn btn-primary mt-3">Evaluar cumplimiento</button>
+      </form>
+
+      <div class="mt-4">
+        <div class="progress mb-2" style="height: 25px; display:none;" id="progress-wrap">
+          <div id="progress-bar" class="progress-bar" role="progressbar" style="width: 0%">0%</div>
+        </div>
+
+        <div id="result" class="border rounded p-3" style="display:none;"></div>
+      </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+      $('#evaluate-btn').on('click', function(){
+        const form = $('#audit-form')[0];
+        const data = $(form).serializeArray().reduce(function(obj, item){ obj[item.name] = item.value || 'on'; return obj; }, {});
+
+  $('#progress-wrap').show();
+        let val = 0;
+        $('#progress-bar').css('width', '0%').text('0%');
+        const interval = setInterval(function(){
+          val += Math.floor(Math.random()*15)+5;
+          if(val>90) val=90;
+          $('#progress-bar').css('width', val+'%').text(val+'%');
+        }, 300);
+
+        $.ajax({
+          url: '/evaluate',
+          method: 'POST',
+          data: JSON.stringify(data),
+          contentType: 'application/json',
+          success: function(res){
+            clearInterval(interval);
+            $('#progress-bar').css('width', res.score+'%').text(res.score+'%');
+            $('#result').show();
+            let html = '<h4>' + res.category + '</h4>';
+            html += '<p>Puntuación: ' + res.score + '/100</p>';
+            html += '<ul>' + res.explanations.map(e => '<li>'+e+'</li>').join('') + '</ul>';
+            $('#result').html(html);
+          },
+          error: function(){
+            clearInterval(interval);
+            $('#progress-bar').css('width', '100%').text('Error');
+            $('#result').show().text('Error al evaluar.');
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
